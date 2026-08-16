@@ -49,9 +49,9 @@ jobs:
       PKR_VAR_location: ${{ inputs.location }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: hashicorp/setup-packer@main
+      - uses: hashicorp/setup-packer@v3.4.0
 
       - name: Write bootstrap public key
         run: printf '%s\n' "${{ secrets.ssh_public_key }}" > bootstrap.pub
