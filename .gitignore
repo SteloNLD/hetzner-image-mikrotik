@@ -1,0 +1,12 @@
+packer_cache/
+*.pkrvars.hcl
+*.auto.pkrvars.hcl
+crash.log
+
+# Real token for local builds lives here; .envrc.example is the template.
+/.envrc
+
+# Never commit the keypair used to bootstrap routers
+*.pem
+id_*
+!id_*.pub.example

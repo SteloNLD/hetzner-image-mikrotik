@@ -1,0 +1,72 @@
+name: Build CHR image
+
+# Reusable workflow. Example:
+#   jobs:
+#     image:
+#       uses: SteloNLD/hetzner-image-mikrotik/.github/workflows/build.yml@main
+#       with:
+#         chr_version: "7.21.4"
+#       secrets:
+#         hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
+#         ssh_public_key: ${{ secrets.CHR_BOOTSTRAP_PUBKEY }}
+on:
+  workflow_call:
+    inputs:
+      chr_version:
+        type: string
+        default: "7.21.4"
+      location:
+        type: string
+        default: "fsn1"
+      stage:
+        description: bare, golden, or both.
+        type: string
+        default: both
+    secrets:
+      hcloud_token:
+        required: true
+      ssh_public_key:
+        required: true
+  workflow_dispatch:
+    inputs:
+      chr_version:
+        type: string
+        default: "7.21.4"
+      location:
+        type: string
+        default: "fsn1"
+      stage:
+        description: bare, golden, or both.
+        type: string
+        default: both
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HCLOUD_TOKEN: ${{ secrets.hcloud_token }}
+      PKR_VAR_chr_version: ${{ inputs.chr_version }}
+      PKR_VAR_location: ${{ inputs.location }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-packer@main
+
+      - name: Write bootstrap public key
+        run: printf '%s\n' "${{ secrets.ssh_public_key }}" > bootstrap.pub
+
+      - name: Build bare image
+        if: inputs.stage == 'bare' || inputs.stage == 'both'
+        run: |
+          packer init bare
+          packer build bare
+
+      # Stage 2 depends on stage 1's snapshot, so they must not run in parallel.
+      - name: Build golden image
+        if: inputs.stage == 'golden' || inputs.stage == 'both'
+        env:
+          PKR_VAR_ssh_public_key: ${{ github.workspace }}/bootstrap.pub
+        run: |
+          packer init golden
+          packer build golden

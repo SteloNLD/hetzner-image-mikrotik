@@ -1,0 +1,7 @@
+# For LOCAL packer builds. Copy to .envrc (gitignored), paste your token,
+# then run: direnv allow
+#
+# CI does not use this — the workflow reads the token from GitHub Actions
+# secrets. Use a token in the same Hetzner project as the estate that consumes
+# the snapshot.
+export HCLOUD_TOKEN="paste-your-hetzner-api-token-here"
